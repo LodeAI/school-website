@@ -1,5 +1,14 @@
 # Status
 
+## 2026-11-24: tabblad Opvang voor de leerkracht
+
+Lode: een apart tabblad waar de leerkracht in één oogopslag ziet welke kinderen vandaag in de opvang zijn, als maandoverzicht met vandaag omcirkeld.
+
+- Gebouwd in `js/leerkracht.js` (`schermOpvang`), `js/api.js` (`opvangOverzicht`, Supabase en demo), `leerkracht/index.html` (tab) en `css/stijl.css`. Geen databasewijziging: de leerkracht mocht de tabel `opvang` al lezen. Versie v1.4.
+- Getest in headless Chrome op 390 px, demomodus, licht en donker: geen consolefouten, geen horizontale scroll, alle vijf tabs passen, lege dag toont "Niemand ingeschreven.", woensdag "tot 14u".
+
+**Open:** Lode bekijkt het op de iPhone (v1.4 onderaan) met de echte gegevens.
+
 ## 2026-11-08: site laadde geen gegevens
 
 Lode: konijnenklas.lvit.be laadt de gegevens niet. **Oorzaak:** het gratis Supabase-project stond op `INACTIVE`. Supabase pauzeert een gratis project na een week zonder verkeer (laatste gebruik rond 25 oktober).

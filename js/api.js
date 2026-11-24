@@ -105,6 +105,15 @@ const supabaseApi = {
       inzendingen,
     };
   },
+  // Opvang van alle actieve kinderen van een klas tussen twee datums (overzicht per dag).
+  async opvangOverzicht(klasId, van, tot) {
+    const kinderen = await q(sb().from('kinderen')
+      .select('id, voornaam, achternaam').eq('klas_id', klasId).eq('actief', true));
+    const ids = kinderen.map((k) => k.id);
+    const opvang = ids.length ? await q(sb().from('opvang').select('datum, kind_id')
+      .in('kind_id', ids).gte('datum', van).lte('datum', tot)) : [];
+    return { kinderen, opvang };
+  },
   vrijeDagen: (schoolId, van, tot) => q(sb().from('vrije_dagen').select('id, school_id, datum, omschrijving')
     .or(`school_id.is.null,school_id.eq.${schoolId}`).gte('datum', van).lte('datum', tot).order('datum')),
   vrijeDagToevoegen: (schoolId, datum, omschrijving) =>
@@ -302,6 +311,13 @@ const demoApi = {
     ds().inzendingen.filter((i) => i.kind_id === kindId).forEach((i) => { i.gezien = true; });
     demoBewaren(ds());
     return wacht(kopie);
+  },
+  opvangOverzicht(klasId, van, tot) {
+    const kinderen = ds().kinderen.filter((k) => k.actief && k.klas_id === klasId)
+      .map(({ id, voornaam, achternaam }) => ({ id, voornaam, achternaam }));
+    const opvang = kinderen.flatMap((k) => (ds().opvang[k.id] ?? [])
+      .filter((d) => d >= van && d <= tot).map((datum) => ({ datum, kind_id: k.id })));
+    return wacht({ kinderen, opvang });
   },
   vrijeDagen: (schoolId, van, tot) => wacht(ds().vrij.filter((v) => v.datum >= van && v.datum <= tot)
     .sort((a, b) => a.datum.localeCompare(b.datum))),

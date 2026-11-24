@@ -1,5 +1,5 @@
 // Leerkrachtensite: kinderen en hun fiche, klasgegevens, vrije dagen en pushmeldingen.
-// Schermen via het adres: #kinderen, #kind=<id>, #klas, #vrij, #meldingen.
+// Schermen via het adres: #kinderen, #kind=<id>, #opvang, #klas, #vrij, #meldingen.
 
 import { api, DEMO, opAchternaam } from './api.js';
 import { themaKnop } from './thema.js';
@@ -11,13 +11,13 @@ import {
 
 const $ = (id) => document.getElementById(id);
 // Versienummer onderaan de pagina; verhogen bij elke wijziging aan de leerkrachtensite.
-const VERSIE = '1.3';
+const VERSIE = '1.4';
 const vandaag = vandaagBrussel();
 const maanden = schooljaarMaanden(vandaag);
 const VAN = `${maanden[0]}-01`;
 const TOT = dagenVanMaand(maanden.at(-1)).at(-1);
 
-const s = { klas: null, vrij: {}, vrijLijst: [], ficheKind: null, ficheMaand: null };
+const s = { klas: null, vrij: {}, vrijLijst: [], ficheKind: null, ficheMaand: null, opvangMaand: null, opvangDag: null };
 
 // ---------------------------------------------------------------------------
 // Aanmelden
@@ -78,13 +78,13 @@ async function laadVrijeDagen() {
 
 function toonScherm() {
   const hash = location.hash.slice(1);
-  const scherm = hash.startsWith('kind=') ? 'fiche' : (['klas', 'vrij', 'meldingen'].includes(hash) ? hash : 'kinderen');
+  const scherm = hash.startsWith('kind=') ? 'fiche' : (['opvang', 'klas', 'vrij', 'meldingen'].includes(hash) ? hash : 'kinderen');
   document.querySelectorAll('.nav .tab').forEach((t) => {
     t.setAttribute('aria-selected', String(t.dataset.scherm === (scherm === 'fiche' ? 'kinderen' : scherm)));
   });
   const houder = $('scherm');
   houder.replaceChildren(el('p', { className: 'laden' }, 'Even geduld…'));
-  const teken = { kinderen: schermKinderen, fiche: (h) => schermFiche(h, hash.slice(5)), klas: schermKlas,
+  const teken = { kinderen: schermKinderen, fiche: (h) => schermFiche(h, hash.slice(5)), opvang: schermOpvang, klas: schermKlas,
     vrij: schermVrij, meldingen: schermMeldingen }[scherm];
   teken(houder).catch((fout) => houder.replaceChildren(
     el('div', { className: 'kaart' }, el('p', { className: 'fout' }, fout.message || 'Er ging iets mis.'))));
@@ -219,6 +219,69 @@ async function schermFiche(houder, kindId) {
             location.hash = 'kinderen';
           },
         }, 'Van de lijst halen')))));
+}
+
+// Opvang per dag: maandkalender met het aantal kinderen onder elke dag, vandaag omcirkeld.
+// Een tik op een dag toont wie er die dag in de opvang is.
+async function schermOpvang(houder) {
+  if (!maanden.includes(s.opvangMaand)) {
+    s.opvangMaand = maanden.includes(maandVan(vandaag)) ? maandVan(vandaag) : maanden[0];
+    s.opvangDag = maandVan(vandaag) === s.opvangMaand ? vandaag : null;
+  }
+  const m = s.opvangMaand;
+  const dagen = dagenVanMaand(m);
+  const { kinderen, opvang } = await api.opvangOverzicht(s.klas.id, dagen[0], dagen.at(-1));
+  const perDag = {};
+  for (const o of opvang) (perDag[o.datum] ??= []).push(o.kind_id);
+  const geenOpvang = (d) => weekdag(d) > 5 || !!s.vrij[d];
+
+  const kal = el('div');
+  const dagLijst = el('div');
+  const teken = () => {
+    tekenKalender(kal, m, vandaag, (d) => {
+      const n = perDag[d]?.length ?? 0;
+      return { uit: geenOpvang(d), vrij: s.vrij[d] ?? null, klasse: n && !geenOpvang(d) ? 'o-aan' : null,
+        letter: geenOpvang(d) ? null : (n || d === s.opvangDag ? String(n) : null), titel: `${n} ${n === 1 ? 'kind' : 'kinderen'}` };
+    }, (d) => { s.opvangDag = d; teken(); });
+    kal.querySelector(`.dag[data-datum="${s.opvangDag}"]`)?.classList.add('bekeken');
+    toonDag();
+  };
+  const toonDag = () => {
+    const d = s.opvangDag;
+    if (!d || maandVan(d) !== m) {
+      return vervang(dagLijst, el('p', { className: 'klein' }, 'Tik op een dag om te zien wie er in de opvang is.'));
+    }
+    const titel = el('h2', {}, `${langeDatum(d)}${d === vandaag ? ' (vandaag)' : ''}`);
+    if (geenOpvang(d)) {
+      return vervang(dagLijst, titel, el('p', { className: 'klein' }, s.vrij[d] ? `Geen opvang: ${s.vrij[d]}.` : 'Weekend: geen opvang.'));
+    }
+    const ids = new Set(perDag[d] ?? []);
+    const lijst = kinderen.filter((k) => ids.has(k.id)).sort(opAchternaam);
+    vervang(dagLijst, titel,
+      el('p', { className: 'uitleg' }, `${lijst.length} ${lijst.length === 1 ? 'kind' : 'kinderen'} in de opvang${weekdag(d) === 3 ? ', tot 14u' : ''}.`),
+      lijst.length
+        ? el('ul', { className: 'lijst' }, lijst.map((k) => el('li', {}, el('button', {
+          type: 'button', className: 'rij', onclick: () => { location.hash = `kind=${k.id}`; },
+        }, el('b', {}, `${k.voornaam} ${k.achternaam}`), el('span', { className: 'rij-pijl', 'aria-hidden': 'true' }, '›')))))
+        : el('p', { className: 'klein' }, 'Niemand ingeschreven.'));
+  };
+
+  vervang(houder,
+    el('div', { className: 'kaart' },
+      el('h1', {}, 'Opvang'),
+      el('div', { className: 'maanden', style: 'margin-top:14px' }, maanden.map((maand) => el('button', {
+        type: 'button', className: 'maand' + (maand === m ? ' actief' : ''), 'aria-pressed': String(maand === m),
+        onclick: () => {
+          s.opvangMaand = maand;
+          s.opvangDag = maandVan(vandaag) === maand ? vandaag : null;
+          toonScherm();
+        },
+      }, el('b', {}, maandKort(maand)), el('small', {}, maand.slice(0, 4))))),
+      el('h3', { className: 'opvang-maand' }, maandLabel(m)),
+      kal,
+      el('p', { className: 'klein', style: 'margin-top:10px' }, 'Het getal onder een dag is het aantal kinderen in de opvang. Vandaag is omcirkeld; tik op een dag om de namen te zien.')),
+    el('div', { className: 'kaart' }, dagLijst));
+  teken();
 }
 
 async function schermKlas(houder) {
