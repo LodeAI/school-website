@@ -257,6 +257,8 @@ const demoApi = {
     const erbij = [...nieuw].filter((d) => !oud.has(d)).sort();
     const eraf = [...oud].filter((d) => binnen(d) && !nieuw.has(d)).sort();
     if (!erbij.length && !eraf.length) return wacht({ gewijzigd: false });
+    const teLaat = eraf.find((d) => d < dagPlus(vandaagBrussel(), 7));
+    if (teLaat) throw new Error(`Opvang op ${korteDatum(teLaat)} kan je niet meer weghalen: dat kan tot een week voordien.`);
     erbij.forEach((d) => oud.add(d));
     eraf.forEach((d) => oud.delete(d));
     ds().opvang[kindId] = [...oud].sort();

@@ -11,7 +11,7 @@ import {
 
 const $ = (id) => document.getElementById(id);
 // Versienummer onderaan de pagina; verhogen bij elke wijziging aan de leerkrachtensite.
-const VERSIE = '1.4';
+const VERSIE = '1.5';
 const vandaag = vandaagBrussel();
 const maanden = schooljaarMaanden(vandaag);
 const VAN = `${maanden[0]}-01`;
@@ -451,7 +451,8 @@ function base64NaarBytes(tekst) {
 // Bij het openen van de app (of terugkeren ernaar): stond er een rood bolletje op het icoon,
 // dan naar Kinderen, waar de M- en O-bolletjes tonen wie iets wijzigde. Een tik op een melding
 // gaat voor: die opent de fiche van het kind (bij een koude start staat dat al in het adres).
-let laatsteMeldingTik = location.hash.startsWith('#kind=') ? Date.now() : 0;
+// Ook #opvang: de melding van 15u15 opent het tabblad Opvang.
+let laatsteMeldingTik = location.hash.startsWith('#kind=') || location.hash === '#opvang' ? Date.now() : 0;
 
 async function aantalOpIcoon() {
   let n = 0;

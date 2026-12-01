@@ -2,6 +2,8 @@
 //
 // Twee manieren om deze functie aan te roepen:
 // - de database, na elke nieuwe inzending (header x-melding-geheim, body { inzending_id })
+// - de database, elke schooldag om 15u15 (woensdag 11u30): wie is er vandaag in de opvang
+//   (header x-melding-geheim, body { opvang: { titel, tekst, datum } })
 // - de leerkrachtensite, voor een testmelding (aangemelde gebruiker, body { test: true })
 
 import { createClient } from "npm:@supabase/supabase-js@2.117.3";
@@ -27,7 +29,14 @@ Deno.serve(async (req) => {
   const body = await req.json().catch(() => ({}));
   let bericht: { title: string; body: string; url: string; tag: string };
 
-  if (req.headers.get("x-melding-geheim") === Deno.env.get("MELDING_GEHEIM")) {
+  if (req.headers.get("x-melding-geheim") === Deno.env.get("MELDING_GEHEIM") && body.opvang) {
+    bericht = {
+      title: String(body.opvang.titel),
+      body: String(body.opvang.tekst),
+      url: `${SITE_URL}leerkracht/#opvang`,
+      tag: `opvang-${body.opvang.datum}`,
+    };
+  } else if (req.headers.get("x-melding-geheim") === Deno.env.get("MELDING_GEHEIM")) {
     const { data, error } = await supabase
       .from("inzendingen")
       .select("kind_id, samenvatting, kinderen(voornaam, achternaam)")

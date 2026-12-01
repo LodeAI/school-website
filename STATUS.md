@@ -1,5 +1,15 @@
 # Status
 
+## 2026-12-01: opvang weghalen tot een week voordien, dagelijkse opvangmelding
+
+Lode: opvang invullen blijft kunnen tot de dag zelf, maar aangeduide dagen weghalen niet meer in de week ervoor; en om 15u15 een melding met de kinderen die die dag in de opvang zijn. Keuzes: zie BESLISSINGEN.md (2026-12-01).
+
+- Ouderpagina (`js/ouder.js`, teksten in alle zeven talen in `js/teksten.js`), demo (`js/api.js`) en database (migratie `20261201120000_opvang_weghalen_en_melding.sql`, uitgevoerd via de beheer-API) volgen dezelfde regel: weghalen tot en met 7 dagen voordien.
+- Melding: pg_cron in Supabase, functie `privaat.opvang_melding`, Edge Function `melding` uitgerold met een tak `opvang`. Leerkrachtapp v1.5: een tik op die melding springt niet naar Kinderen.
+- Getest in headless Chrome op 390 px, demomodus: verstuurde dag binnen de week blijft staan met toast, dag over 7 dagen kan weg, "Geen opvang" laat de vastgezette dagen staan, de demo-API weigert, geen consolefouten, geen horizontale scroll. Op Supabase: regel staat in de functie, beide cron-taken actief (cron rekent in GMT), `privaat.opvang_melding()` draait zonder fout buiten het uur en stuurt dan niets.
+
+**Open:** de eerste echte melding komt woensdag 2 december om 11u30 (als er kinderen ingeschreven zijn). Niet vooraf getest om de leerkracht geen valse melding te sturen. Nakijken: `select * from cron.job_run_details order by start_time desc limit 5`.
+
 ## 2026-11-24: tabblad Opvang voor de leerkracht
 
 Lode: een apart tabblad waar de leerkracht in één oogopslag ziet welke kinderen vandaag in de opvang zijn, als maandoverzicht met vandaag omcirkeld.

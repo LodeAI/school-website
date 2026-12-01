@@ -34,6 +34,9 @@ const maandOpen = (m) => `${m}-01` > s.vandaag;
 const maaltijdMogelijk = (d) => MAALTIJDDAGEN.includes(weekdag(d)) && !s.vrij[d];
 const opvangMogelijk = (d) => weekdag(d) <= 5 && !s.vrij[d];
 const opvangOpen = (d) => opvangMogelijk(d) && d > s.vandaag;
+// Een verstuurde opvangdag weghalen kan tot en met 7 dagen voordien (toevoegen tot de dag voordien).
+const opvangWeghalenKan = (d) => d >= dagPlus(s.vandaag, 7);
+const opvangVastgezet = (d) => s.o.opgeslagen.has(d) && !opvangWeghalenKan(d);
 
 const maandDeel = (keuzes, m) => JSON.stringify(Object.entries(keuzes).filter(([d]) => maandVan(d) === m).sort());
 const gewijzigdeMaaltijdMaanden = () => s.maanden.filter(
@@ -412,9 +415,13 @@ async function versturenMaaltijden() {
 // ---------------------------------------------------------------------------
 
 function zetOpvang(dagen, aan) {
+  let vastgezet = 0;
   for (const d of dagen) {
-    if (aan) s.o.concept.add(d); else s.o.concept.delete(d);
+    if (aan) s.o.concept.add(d);
+    else if (opvangVastgezet(d)) { s.o.concept.add(d); vastgezet++; }
+    else s.o.concept.delete(d);
   }
+  if (vastgezet) toast(t('nietMeerWeghalen'));
 }
 
 function tekenOpvang() {
@@ -557,6 +564,7 @@ function foutTekst(fout) {
   const tekst = fout?.message ?? '';
   if (taal() === 'nl') return tekst || t('versturenMislukt');
   if (tekst.includes('achternaam')) return t('achternaamFout');
+  if (tekst.includes('weghalen')) return t('foutWeghalen');
   if (tekst.includes('begonnen')) return t('foutBegonnen');
   if (/^Op |hoort niet bij|Onbekende keuze/.test(tekst)) return t('foutDag');
   return t('versturenMislukt');
