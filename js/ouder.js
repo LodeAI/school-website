@@ -255,12 +255,12 @@ function maandKop(m, status, slot) {
 // Tabblad maaltijden
 // ---------------------------------------------------------------------------
 
-// Een verstuurde maaltijd kan niet meer leeg, wel een andere keuze krijgen (tot de maand begint).
+// Een verstuurde maaltijd ligt vast: niet leeg en geen andere keuze meer.
 function vulMaaltijden(dagen, code) {
   let vastgezet = 0;
   for (const d of dagen) {
-    if (code) s.m.concept[d] = code;
-    else if (s.m.opgeslagen[d]) { s.m.concept[d] = s.m.opgeslagen[d]; vastgezet++; }
+    if (s.m.opgeslagen[d]) { if (s.m.opgeslagen[d] !== code) vastgezet++; s.m.concept[d] = s.m.opgeslagen[d]; }
+    else if (code) s.m.concept[d] = code;
     else delete s.m.concept[d];
   }
   if (vastgezet) toast(t('nietMeerLeegmaken'));
@@ -355,9 +355,9 @@ function maaltijdOpties(m) {
     inhoud.push(
       uitlegRij(t('eenTik', dagen.length, naam), leegmaken()),
       keuzeKnoppen((code) => {
-        vulMaaltijden(dagen, code);
+        const vastgezet = vulMaaltijden(dagen, code);
         tekenMaaltijden();
-        toast(t('heleMaandToast', KEUZE[code].label));
+        if (!vastgezet) toast(t('heleMaandToast', KEUZE[code].label));
       }));
   } else if (s.m.modus === 'vast') {
     inhoud.push(
@@ -371,11 +371,12 @@ function maaltijdOpties(m) {
         type: 'button', className: 'knop hoofd breed', onclick: () => {
           const gekozen = Object.entries(s.m.vast).filter(([, code]) => code);
           if (!gekozen.length) return toast(t('eerstWeekdag'));
+          let vastgezet = 0;
           for (const [wd, code] of gekozen) {
-            vulMaaltijden(dagen.filter((d) => weekdag(d) === Number(wd)), code);
+            vastgezet += vulMaaltijden(dagen.filter((d) => weekdag(d) === Number(wd)), code);
           }
           tekenMaaltijden();
-          toast(t('toegepast', naam));
+          toast(vastgezet ? t('nietMeerLeegmaken') : t('toegepast', naam));
         },
       }, t('toepassen', naam)));
   } else {
@@ -568,7 +569,7 @@ function foutTekst(fout) {
   const tekst = fout?.message ?? '';
   if (taal() === 'nl') return tekst || t('versturenMislukt');
   if (tekst.includes('achternaam')) return t('achternaamFout');
-  if (/weghalen|leegmaken/.test(tekst)) return t('foutWeghalen');
+  if (tekst.includes('ligt vast')) return t('foutWeghalen');
   if (tekst.includes('begonnen')) return t('foutBegonnen');
   if (/^Op |hoort niet bij|Onbekende keuze/.test(tekst)) return t('foutDag');
   return t('versturenMislukt');

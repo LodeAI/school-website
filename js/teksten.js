@@ -127,8 +127,8 @@ const nl = {
   foutBegonnen: 'Een van de maanden is al begonnen en kan niet meer aangepast worden.',
   foutDag: 'Een van de gekozen dagen kan niet. Laad de pagina opnieuw en probeer nog eens.',
   nietMeerWeghalen: 'Een verstuurde opvangdag kan je niet meer weghalen.',
-  foutWeghalen: 'Een verstuurde dag kan je niet meer weghalen. Laad de pagina opnieuw.',
-  nietMeerLeegmaken: 'Een verstuurde maaltijd kan je niet meer leegmaken, wel een andere kiezen.',
+  foutWeghalen: 'Een verstuurde dag kan je niet meer wijzigen. Laad de pagina opnieuw.',
+  nietMeerLeegmaken: 'Een verstuurde maaltijd kan je niet meer wijzigen.',
   vrijeDagen: {},
 };
 
@@ -252,8 +252,8 @@ const en = {
   foutBegonnen: 'One of the months has already started and can no longer be changed.',
   foutDag: 'One of the chosen days is not possible. Reload the page and try again.',
   nietMeerWeghalen: 'A day of care that has been sent can no longer be removed.',
-  foutWeghalen: 'A day that has been sent can no longer be removed. Reload the page.',
-  nietMeerLeegmaken: 'A meal that has been sent can no longer be cleared, but you can choose another one.',
+  foutWeghalen: 'A day that has been sent can no longer be changed. Reload the page.',
+  nietMeerLeegmaken: 'A meal that has been sent can no longer be changed.',
   vrijeDagen: {
     Herfstvakantie: 'Autumn holiday', Wapenstilstand: 'Armistice Day', Kerstvakantie: 'Christmas holiday',
     Krokusvakantie: 'Carnival holiday', Paasvakantie: 'Easter holiday', Hemelvaart: 'Ascension Day',
@@ -386,8 +386,8 @@ const fr = {
   foutBegonnen: 'Un des mois a déjà commencé et ne peut plus être modifié.',
   foutDag: 'Un des jours choisis n’est pas possible. Rechargez la page et réessayez.',
   nietMeerWeghalen: 'Un jour de garderie envoyé ne peut plus être retiré.',
-  foutWeghalen: 'Un jour envoyé ne peut plus être retiré. Rechargez la page.',
-  nietMeerLeegmaken: 'Un repas envoyé ne peut plus être effacé, mais vous pouvez en choisir un autre.',
+  foutWeghalen: 'Un jour envoyé ne peut plus être modifié. Rechargez la page.',
+  nietMeerLeegmaken: 'Un repas envoyé ne peut plus être modifié.',
   vrijeDagen: {
     Herfstvakantie: 'Vacances d’automne', Wapenstilstand: 'Armistice', Kerstvakantie: 'Vacances de Noël',
     Krokusvakantie: 'Vacances de carnaval', Paasvakantie: 'Vacances de Pâques', Hemelvaart: 'Ascension',
@@ -517,8 +517,8 @@ const es = {
   foutBegonnen: 'Uno de los meses ya ha empezado y no se puede modificar.',
   foutDag: 'Uno de los días elegidos no es posible. Recargue la página e inténtelo de nuevo.',
   nietMeerWeghalen: 'Un día de acogida enviado ya no se puede quitar.',
-  foutWeghalen: 'Un día enviado ya no se puede quitar. Recargue la página.',
-  nietMeerLeegmaken: 'Una comida enviada ya no se puede borrar, pero puede elegir otra.',
+  foutWeghalen: 'Un día enviado ya no se puede modificar. Recargue la página.',
+  nietMeerLeegmaken: 'Una comida enviada ya no se puede modificar.',
   vrijeDagen: {
     Herfstvakantie: 'Vacaciones de otoño', Wapenstilstand: 'Día del Armisticio', Kerstvakantie: 'Vacaciones de Navidad',
     Krokusvakantie: 'Vacaciones de Carnaval', Paasvakantie: 'Vacaciones de Semana Santa', Hemelvaart: 'Ascensión',
@@ -647,8 +647,8 @@ const it = {
   foutBegonnen: 'Uno dei mesi è già iniziato e non si può più modificare.',
   foutDag: 'Uno dei giorni scelti non è possibile. Ricarica la pagina e riprova.',
   nietMeerWeghalen: 'Un giorno di doposcuola inviato non si può più togliere.',
-  foutWeghalen: 'Un giorno inviato non si può più togliere. Ricarica la pagina.',
-  nietMeerLeegmaken: 'Un pasto inviato non si può più cancellare, ma puoi sceglierne un altro.',
+  foutWeghalen: 'Un giorno inviato non si può più modificare. Ricarica la pagina.',
+  nietMeerLeegmaken: 'Un pasto inviato non si può più modificare.',
   vrijeDagen: {
     Herfstvakantie: 'Vacanze d’autunno', Wapenstilstand: 'Armistizio', Kerstvakantie: 'Vacanze di Natale',
     Krokusvakantie: 'Vacanze di Carnevale', Paasvakantie: 'Vacanze di Pasqua', Hemelvaart: 'Ascensione',
@@ -781,8 +781,8 @@ const ko = {
   foutBegonnen: '이미 시작된 달이 있어 수정할 수 없습니다.',
   foutDag: '선택한 날짜 중 불가능한 날이 있습니다. 페이지를 새로 고친 후 다시 시도하세요.',
   nietMeerWeghalen: '이미 보낸 돌봄 날짜는 삭제할 수 없습니다.',
-  foutWeghalen: '이미 보낸 날짜는 삭제할 수 없습니다. 페이지를 새로 고치세요.',
-  nietMeerLeegmaken: '이미 보낸 식사는 지울 수 없지만 다른 식사로 바꿀 수 있습니다.',
+  foutWeghalen: '이미 보낸 날짜는 변경할 수 없습니다. 페이지를 새로 고치세요.',
+  nietMeerLeegmaken: '이미 보낸 식사는 변경할 수 없습니다.',
   vrijeDagen: {
     Herfstvakantie: '가을 방학', Wapenstilstand: '휴전 기념일', Kerstvakantie: '크리스마스 방학',
     Krokusvakantie: '카니발 방학', Paasvakantie: '부활절 방학', Hemelvaart: '예수 승천일',
@@ -915,8 +915,8 @@ const deu = {
   foutBegonnen: 'Einer der Monate hat bereits begonnen und kann nicht mehr geändert werden.',
   foutDag: 'Einer der gewählten Tage ist nicht möglich. Laden Sie die Seite neu und versuchen Sie es erneut.',
   nietMeerWeghalen: 'Ein gesendeter Betreuungstag kann nicht mehr entfernt werden.',
-  foutWeghalen: 'Ein gesendeter Tag kann nicht mehr entfernt werden. Laden Sie die Seite neu.',
-  nietMeerLeegmaken: 'Eine gesendete Mahlzeit kann nicht mehr gelöscht, aber durch eine andere ersetzt werden.',
+  foutWeghalen: 'Ein gesendeter Tag kann nicht mehr geändert werden. Laden Sie die Seite neu.',
+  nietMeerLeegmaken: 'Eine gesendete Mahlzeit kann nicht mehr geändert werden.',
   vrijeDagen: {
     Herfstvakantie: 'Herbstferien', Wapenstilstand: 'Waffenstillstandstag', Kerstvakantie: 'Weihnachtsferien',
     Krokusvakantie: 'Karnevalsferien', Paasvakantie: 'Osterferien', Hemelvaart: 'Christi Himmelfahrt',

@@ -29,7 +29,7 @@ Website waarop ouders van de Konijnenklas (De Triangel) maaltijden en naschoolse
 |---|---|---|
 | Dagen | ma, di, do, vr | ma tot vr (woensdag tot 14u) |
 | Altijd grijs | woensdag, weekend, vakanties en vrije dagen | weekend, vakanties en vrije dagen |
-| Aanpassen tot | de laatste dag van de vorige maand; een verstuurde dag kan nooit meer leeg, wel een andere keuze krijgen | invullen voor een week: tot en met de zondag ervoor, 23:59; een verstuurde dag kan nooit meer weg |
+| Aanpassen tot | de laatste dag van de vorige maand; een verstuurde dag ligt vast (niet leeg, geen andere keuze) | invullen voor een week: tot en met de zondag ervoor, 23:59; een verstuurde dag kan nooit meer weg |
 | Versturen | vergrendelt niets; opnieuw versturen mag tot de deadline | idem |
 
 De database controleert dezelfde regels nog eens (`supabase/migrations`), los van wat de pagina doet. Elke schooldag stuurt de database (pg_cron, taken `opvang-melding` en `opvang-melding-woensdag`, functie `privaat.opvang_melding`) een melding met de namen van de kinderen in de opvang: ma, di, do en vr om 15u15, woensdag om 11u30, niet op vrije dagen en niet als er niemand is. pg_cron rekent in UTC; de taken draaien op beide UTC-uren en de functie kijkt zelf naar het uur in Brussel. Een tik opent `leerkracht/#opvang`. Elke verzending met echte wijzigingen komt in `inzendingen` en stuurt via de Edge Function `melding` een pushmelding naar de leerkracht. Een tik op de melding opent `leerkracht/#kind=<id>`. De service worker telt de meldingen op het icoon (rood bolletje, iOS 16.4 of nieuwer); de pagina wist de teller bij het openen.

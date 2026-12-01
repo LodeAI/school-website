@@ -231,9 +231,9 @@ const demoApi = {
       }
     }
     const huidig = (ds().maaltijden[kindId] ??= {});
-    // Een verstuurde maaltijd kan niet meer leeg (wel een andere keuze tot de maand begint).
-    const leeg = maanden.flatMap(dagenVanMaand).find((d) => huidig[d] && !keuzes[d]);
-    if (leeg) throw new Error(`De maaltijd op ${korteDatum(leeg)} kan je niet meer leegmaken: een verstuurde dag ligt vast.`);
+    // Een verstuurde maaltijd ligt vast: niet leeg en geen andere keuze meer.
+    const vast = maanden.flatMap(dagenVanMaand).find((d) => huidig[d] && keuzes[d] !== huidig[d]);
+    if (vast) throw new Error(`De maaltijd op ${korteDatum(vast)} kan je niet meer wijzigen: een verstuurde dag ligt vast.`);
     const gewijzigd = [];
     const details = {};
     for (const m of [...new Set(maanden)].sort()) {
