@@ -1,5 +1,14 @@
 # Status
 
+## 2026-12-01, avond: opvang een week op voorhand, niets meer weghalen
+
+Lode paste de regels van eerder vandaag aan (zie BESLISSINGEN.md, 2026-12-01 later): opvang voor een week invullen tot en met de zondag ervoor, verstuurde opvangdagen en maaltijden nooit meer weghalen of leegmaken.
+
+- Pagina (`js/ouder.js`, teksten in zeven talen), demo (`js/api.js`) en database (migratie `20261201200000_opvang_week_ervoor_niets_weghalen.sql`, uitgevoerd via de beheer-API).
+- Getest in headless Chrome op 390 px, demomodus: dagen van deze week grijs, verstuurde opvangdag blijft staan met toast, niet verstuurde dag kan weer uit, maaltijden "Leegmaken" laat een verstuurde dag staan, andere maaltijd kiezen gaat; geen consolefouten. Op Supabase in een teruggedraaide transactie: weghalen geweigerd, dagen van de lopende week blijven ongemoeid.
+
+**Open:** of een ouder op een verstuurde maaltijddag nog een andere maaltijd mag kiezen (nu wel, tot de maand begint). Eerste opvangmelding woensdag 2 december 11u30 (zie hieronder).
+
 ## 2026-12-01: opvang weghalen tot een week voordien, dagelijkse opvangmelding
 
 Lode: opvang invullen blijft kunnen tot de dag zelf, maar aangeduide dagen weghalen niet meer in de week ervoor; en om 15u15 een melding met de kinderen die die dag in de opvang zijn. Keuzes: zie BESLISSINGEN.md (2026-12-01).

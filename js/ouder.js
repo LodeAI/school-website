@@ -33,16 +33,15 @@ const s = {
 const maandOpen = (m) => `${m}-01` > s.vandaag;
 const maaltijdMogelijk = (d) => MAALTIJDDAGEN.includes(weekdag(d)) && !s.vrij[d];
 const opvangMogelijk = (d) => weekdag(d) <= 5 && !s.vrij[d];
-const opvangOpen = (d) => opvangMogelijk(d) && d > s.vandaag;
-// Een verstuurde opvangdag weghalen kan tot en met 7 dagen voordien (toevoegen tot de dag voordien).
-const opvangWeghalenKan = (d) => d >= dagPlus(s.vandaag, 7);
-const opvangVastgezet = (d) => s.o.opgeslagen.has(d) && !opvangWeghalenKan(d);
+// Opvang voor een week invullen kan tot en met de zondag ervoor; een verstuurde dag weghalen nooit.
+const opvangOpen = (d) => opvangMogelijk(d) && dagPlus(d, 1 - weekdag(d)) > s.vandaag;
+const opvangVastgezet = (d) => s.o.opgeslagen.has(d);
 
 const maandDeel = (keuzes, m) => JSON.stringify(Object.entries(keuzes).filter(([d]) => maandVan(d) === m).sort());
 const gewijzigdeMaaltijdMaanden = () => s.maanden.filter(
   (m) => maandOpen(m) && maandDeel(s.m.concept, m) !== maandDeel(s.m.opgeslagen, m));
 const gewijzigdeOpvangMaanden = () => s.maanden.filter((m) => dagenVanMaand(m).some(
-  (d) => d > s.vandaag && s.o.concept.has(d) !== s.o.opgeslagen.has(d)));
+  (d) => opvangOpen(d) && s.o.concept.has(d) !== s.o.opgeslagen.has(d)));
 const heeftWijzigingen = () => gewijzigdeMaaltijdMaanden().length > 0 || gewijzigdeOpvangMaanden().length > 0;
 
 // ---------------------------------------------------------------------------
@@ -256,11 +255,16 @@ function maandKop(m, status, slot) {
 // Tabblad maaltijden
 // ---------------------------------------------------------------------------
 
+// Een verstuurde maaltijd kan niet meer leeg, wel een andere keuze krijgen (tot de maand begint).
 function vulMaaltijden(dagen, code) {
+  let vastgezet = 0;
   for (const d of dagen) {
     if (code) s.m.concept[d] = code;
+    else if (s.m.opgeslagen[d]) { s.m.concept[d] = s.m.opgeslagen[d]; vastgezet++; }
     else delete s.m.concept[d];
   }
+  if (vastgezet) toast(t('nietMeerLeegmaken'));
+  return vastgezet;
 }
 
 function tekenMaaltijden() {
@@ -341,10 +345,10 @@ function maaltijdOpties(m) {
     (modus) => { s.m.modus = modus; if (modus !== 'los') s.m.selectie.clear(); tekenMaaltijden(); })];
   // Leegmaken staat bij elke manier van invullen en maakt de hele maand leeg.
   const leegmaken = () => linkKnop(t('leegmaken'), () => {
-    vulMaaltijden(dagen, null);
+    const vastgezet = vulMaaltijden(dagen, null);
     s.m.selectie.clear();
     tekenMaaltijden();
-    toast(t('leeggemaakt', hoofdletter(naam)));
+    if (!vastgezet) toast(t('leeggemaakt', hoofdletter(naam)));
   });
 
   if (s.m.modus === 'maand') {
@@ -564,7 +568,7 @@ function foutTekst(fout) {
   const tekst = fout?.message ?? '';
   if (taal() === 'nl') return tekst || t('versturenMislukt');
   if (tekst.includes('achternaam')) return t('achternaamFout');
-  if (tekst.includes('weghalen')) return t('foutWeghalen');
+  if (/weghalen|leegmaken/.test(tekst)) return t('foutWeghalen');
   if (tekst.includes('begonnen')) return t('foutBegonnen');
   if (/^Op |hoort niet bij|Onbekende keuze/.test(tekst)) return t('foutDag');
   return t('versturenMislukt');

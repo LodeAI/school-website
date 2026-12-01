@@ -231,6 +231,9 @@ const demoApi = {
       }
     }
     const huidig = (ds().maaltijden[kindId] ??= {});
+    // Een verstuurde maaltijd kan niet meer leeg (wel een andere keuze tot de maand begint).
+    const leeg = maanden.flatMap(dagenVanMaand).find((d) => huidig[d] && !keuzes[d]);
+    if (leeg) throw new Error(`De maaltijd op ${korteDatum(leeg)} kan je niet meer leegmaken: een verstuurde dag ligt vast.`);
     const gewijzigd = [];
     const details = {};
     for (const m of [...new Set(maanden)].sort()) {
@@ -247,7 +250,9 @@ const demoApi = {
   },
   opvangVersturen(kindId, achternaam, van, tot, dagen) {
     demoControle(kindId, achternaam);
-    const vanaf = [van, dagPlus(vandaagBrussel(), 1)].sort()[1];
+    // Opvang invullen kan tot en met de zondag voor die week: vanaf de volgende maandag.
+    const vandaag = vandaagBrussel();
+    const vanaf = [van, dagPlus(vandaag, 8 - weekdag(vandaag))].sort()[1];
     const binnen = (d) => d >= vanaf && d <= tot;
     for (const d of dagen.filter(binnen)) {
       if (weekdag(d) > 5 || demoVrij(d)) throw new Error(`Op ${korteDatum(d)} is er geen opvang.`);
@@ -257,8 +262,7 @@ const demoApi = {
     const erbij = [...nieuw].filter((d) => !oud.has(d)).sort();
     const eraf = [...oud].filter((d) => binnen(d) && !nieuw.has(d)).sort();
     if (!erbij.length && !eraf.length) return wacht({ gewijzigd: false });
-    const teLaat = eraf.find((d) => d < dagPlus(vandaagBrussel(), 7));
-    if (teLaat) throw new Error(`Opvang op ${korteDatum(teLaat)} kan je niet meer weghalen: dat kan tot een week voordien.`);
+    if (eraf.length) throw new Error(`Opvang op ${korteDatum(eraf[0])} kan je niet meer weghalen: een verstuurde dag ligt vast.`);
     erbij.forEach((d) => oud.add(d));
     eraf.forEach((d) => oud.delete(d));
     ds().opvang[kindId] = [...oud].sort();
