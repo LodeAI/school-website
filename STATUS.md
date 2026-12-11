@@ -1,5 +1,13 @@
 # Status
 
+## 2026-12-11: geen dagelijkse opvangmelding, Opvang eerst
+
+- Dagelijkse melding (wie is er in de opvang, 15u15 en woensdag 11u30) weggehaald: cron-taken en functie weg op Supabase (migratie `20261211120000_geen_dagelijkse_opvangmelding.sql`, via de beheer-API). Nagekeken: 0 cron-taken, functie bestaat niet meer. De melding bij een nieuwe inzending verandert niet.
+- Ouderpagina: tabblad Opvang staat eerst en is open na de achternaamcontrole (`index.html`, `js/ouder.js`).
+- Getest in headless Chrome op 390 px, demomodus: Opvang open bij binnenkomst, wisselen heen en terug, geen consolefouten, geen horizontale scroll.
+
+**Open:** niets.
+
 ## 2026-12-01, avond: opvang een week op voorhand, niets meer weghalen
 
 Lode paste de regels van eerder vandaag aan (zie BESLISSINGEN.md, 2026-12-01 later): opvang voor een week invullen tot en met de zondag ervoor, verstuurde opvangdagen en maaltijden nooit meer weghalen of leegmaken.

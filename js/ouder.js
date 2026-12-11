@@ -132,7 +132,7 @@ async function controleren(e) {
     $('kindNaam').textContent = `${kind.voornaam} ${kind.achternaam}`;
     $('start').hidden = true;
     $('werk').hidden = false;
-    kiesTab('maaltijden');
+    kiesTab('opvang');
     window.scrollTo(0, 0);
   } catch (fout) {
     $('startFout').textContent = fout.message.includes('achternaam')

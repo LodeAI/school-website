@@ -15,7 +15,7 @@ Website voor ouders van een peuterklas om maaltijden en naschoolse opvang door t
 
 Website waarop ouders van de Konijnenklas (De Triangel) maaltijden en naschoolse opvang doorgeven, met een aparte site voor de leerkracht.
 
-- **Ouders:** `index.html`. Klas en kind kiezen, achternaam typen ter controle, dan twee tabbladen: maaltijden en opvang.
+- **Ouders:** `index.html`. Klas en kind kiezen, achternaam typen ter controle, dan twee tabbladen: opvang (staat eerst open) en maaltijden.
 - **Leerkracht:** `leerkracht/`. Aanmelden met een wachtwoord, kinderen en hun fiche, opvangoverzicht per dag (tabblad Opvang), klasgegevens, vrije dagen en pushmeldingen op de iPhone.
 - **Licht of donker:** knop rechtsboven op beide sites. De keuze staat in de cookie `thema` op het toestel (een jaar geldig, voor beide sites samen). Standaard licht, ook als het toestel zelf donker staat. Het scriptje in de `<head>` zet het thema voor de eerste tekening, zodat er geen witte flits is.
 - **Taal (alleen ouderpagina):** knop rechtsboven naast de themaknop toont de code (NL, EN, FR, DE, ES, IT, KO); een tik opent de keuzelijst van het toestel. De keuze staat in de cookie `taal` (een jaar geldig, per toestel, niet per kind). Standaard NL. Het scriptje in de `<head>` zet de taal voor de eerste tekening; vaste teksten hebben `data-t` en blijven onzichtbaar tot ze vertaald zijn, dus geen Nederlandse flits. Alle teksten staan in `js/teksten.js` (Nederlands is de bron, ontbrekende sleutels vallen terug op NL). Foutmeldingen van de database blijven Nederlands in SQL; de pagina toont in een andere taal een vertaalde, algemenere zin. Vakantienamen uit de Vlaamse kalender worden vertaald, eigen vrije dagen van de leerkracht niet. De leerkrachtensite en de meldingen naar de leerkracht blijven Nederlands.
@@ -32,7 +32,7 @@ Website waarop ouders van de Konijnenklas (De Triangel) maaltijden en naschoolse
 | Aanpassen tot | de laatste dag van de vorige maand; een verstuurde dag ligt vast (niet leeg, geen andere keuze) | invullen voor een week: tot en met de zondag ervoor, 23:59; een verstuurde dag kan nooit meer weg |
 | Versturen | vergrendelt niets; opnieuw versturen mag tot de deadline | idem |
 
-De database controleert dezelfde regels nog eens (`supabase/migrations`), los van wat de pagina doet. Elke schooldag stuurt de database (pg_cron, taken `opvang-melding` en `opvang-melding-woensdag`, functie `privaat.opvang_melding`) een melding met de namen van de kinderen in de opvang: ma, di, do en vr om 15u15, woensdag om 11u30, niet op vrije dagen en niet als er niemand is. pg_cron rekent in UTC; de taken draaien op beide UTC-uren en de functie kijkt zelf naar het uur in Brussel. Een tik opent `leerkracht/#opvang`. Elke verzending met echte wijzigingen komt in `inzendingen` en stuurt via de Edge Function `melding` een pushmelding naar de leerkracht. Een tik op de melding opent `leerkracht/#kind=<id>`. De service worker telt de meldingen op het icoon (rood bolletje, iOS 16.4 of nieuwer); de pagina wist de teller bij het openen.
+De database controleert dezelfde regels nog eens (`supabase/migrations`), los van wat de pagina doet. Geen dagelijkse opvangmelding meer (weggehaald op 2026-12-11). Elke verzending met echte wijzigingen komt in `inzendingen` en stuurt via de Edge Function `melding` een pushmelding naar de leerkracht. Een tik op de melding opent `leerkracht/#kind=<id>`. De service worker telt de meldingen op het icoon (rood bolletje, iOS 16.4 of nieuwer); de pagina wist de teller bij het openen.
 
 ### Opbouw
 
