@@ -4,6 +4,7 @@
 
 - Dagelijkse melding (wie is er in de opvang, 15u15 en woensdag 11u30) weggehaald: cron-taken en functie weg op Supabase (migratie `20261211120000_geen_dagelijkse_opvangmelding.sql`, via de beheer-API). Nagekeken: 0 cron-taken, functie bestaat niet meer. De melding bij een nieuwe inzending verandert niet.
 - Ouderpagina: tabblad Opvang staat eerst en is open na de achternaamcontrole (`index.html`, `js/ouder.js`).
+- Leerkrachtensite op v1.6 gezet (alleen het nummer, op vraag van Lode), zodat op de iPhone te zien is dat de nieuwe versie draait.
 - Getest in headless Chrome op 390 px, demomodus: Opvang open bij binnenkomst, wisselen heen en terug, geen consolefouten, geen horizontale scroll.
 
 **Open:** niets.

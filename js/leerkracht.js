@@ -11,7 +11,7 @@ import {
 
 const $ = (id) => document.getElementById(id);
 // Versienummer onderaan de pagina; verhogen bij elke wijziging aan de leerkrachtensite.
-const VERSIE = '1.5';
+const VERSIE = '1.6';
 const vandaag = vandaagBrussel();
 const maanden = schooljaarMaanden(vandaag);
 const VAN = `${maanden[0]}-01`;
